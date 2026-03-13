@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pet Video Picker</title>
+  <style>
+    :root {
+      --bg1: #fff6e9;
+      --bg2: #d7f0ff;
+      --text: #1f2a37;
+      --card: rgba(255, 255, 255, 0.8);
+      --accent: #ff7a18;
+      --accent2: #2994ff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at 10% 20%, var(--bg1), transparent 45%),
+        radial-gradient(circle at 90% 80%, #ffe7f2, transparent 40%),
+        linear-gradient(120deg, var(--bg2), #f5fdff);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: min(900px, 100%);
+      background: var(--card);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(31, 42, 55, 0.15);
+      padding: 24px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.5rem, 2vw + 1rem, 2.4rem);
+    }
+
+    p {
+      margin: 0 0 16px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+      color: #fff;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      filter: saturate(1.1);
+    }
+
+    button[data-pet="dog"] {
+      background: linear-gradient(135deg, #ff9800, var(--accent));
+    }
+
+    button[data-pet="cat"] {
+      background: linear-gradient(135deg, #1677ff, var(--accent2));
+    }
+
+    .video-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #111;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    #player {
+      width: 100%;
+      height: 100%;
+    }
+
+    .video-title {
+      margin-top: 12px;
+      font-weight: 700;
+    }
+
+    .status {
+      margin-top: 10px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Pick a pet video</h1>
+    <p>Choose Dog or Cat and the video will update.</p>
+
+    <div class="controls">
+      <button data-pet="dog" type="button">Dog Video</button>
+      <button data-pet="cat" type="button">Cat Video</button>
+      <button id="anotherBtn" type="button">Play Another</button>
+    </div>
+
+    <div class="video-wrap"><div id="player"></div></div>
+    <div class="video-title" id="videoTitle">Loading video...</div>
+
+    <div class="status" id="statusText">Now playing: Dog video</div>
+  </main>
+
+  <script>
+    const videos = {
+      dog: {
+        label: "Dog",
+        items: [
+          { id: "nGeKSiCQkPw", title: "Ultimate Dog Tease" },
+          { id: "YoB8t0B4jx4", title: "Mutant Giant Spider Dog" },
+          { id: "QgCO1w9e8pU", title: "Mishka says I love you" }
+        ]
+      },
+      cat: {
+        label: "Cat",
+        items: [
+          { id: "QH2-TGUlwu4", title: "Nyan Cat (original)" },
+          { id: "1hPxGmTGarM", title: "Very Angry Cat" },
+          { id: "CzwVoc1MsGo", title: "Keyboard Cat (original)" },
+          { id: "w0ffwDYo00Q", title: "Cat Man Do - Simon's Cat" },
+          { id: "kM45tFX4iWg", title: "Off to the Vet - Simon's Cat" },
+          { id: "JzqumbhfxRo", title: "TV Dinner - Simon's Cat" },
+          { id: "v6aWMpQ3rxE", title: "Let Me In! - Simon's Cat" }
+        ]
+      }
+    };
+
+    const videoTitle = document.getElementById("videoTitle");
+    const anotherBtn = document.getElementById("anotherBtn");
+    const statusText = document.getElementById("statusText");
+    let currentPet = "dog";
+    let currentId = "";
+    let currentTitle = "";
+    let playerReady = false;
+    let pendingVideoId = null;
+    let attemptedIds = new Set();
+    let ytPlayer = null;
+
+    function pickRandomItem(pet) {
+      const list = videos[pet].items;
+      const options = list.filter((item) => !attemptedIds.has(item.id));
+      if (options.length === 0) return null;
+      return options[Math.floor(Math.random() * options.length)];
+    }
+
+    function setMeta(pet, title) {
+      videoTitle.textContent = title;
+      statusText.textContent = `Now playing: ${videos[pet].label} video`;
+    }
+
+    function tryLoadAnother(pet) {
+      const chosen = videos[pet];
+      if (!chosen) return;
+      const picked = pickRandomItem(pet);
+      if (!picked) {
+        statusText.textContent = "No embeddable video found in this category. Try the other pet.";
+        return;
+      }
+
+      currentPet = pet;
+      currentId = picked.id;
+      currentTitle = picked.title;
+      attemptedIds.add(picked.id);
+      setMeta(pet, picked.title);
+
+      if (!playerReady || !ytPlayer) {
+        pendingVideoId = picked.id;
+        return;
+      }
+      ytPlayer.loadVideoById(picked.id);
+    }
+
+    function loadRandomForPet(pet) {
+      attemptedIds = new Set([currentId]);
+      tryLoadAnother(pet);
+    }
+
+    document.querySelectorAll("button[data-pet]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const pet = btn.dataset.pet;
+        if (!videos[pet]) return;
+        loadRandomForPet(pet);
+      });
+    });
+
+    anotherBtn.addEventListener("click", () => {
+      loadRandomForPet(currentPet);
+    });
+
+    function onPlayerReady() {
+      playerReady = true;
+      if (pendingVideoId) {
+        ytPlayer.loadVideoById(pendingVideoId);
+        pendingVideoId = null;
+      }
+    }
+
+    function onPlayerError(event) {
+      if (event.data === 101 || event.data === 150 || event.data === 2 || event.data === 5) {
+        statusText.textContent = `Cannot embed "${currentTitle}". Trying another...`;
+        tryLoadAnother(currentPet);
+      }
+    }
+
+    window.onYouTubeIframeAPIReady = function () {
+      ytPlayer = new YT.Player("player", {
+        videoId: "nGeKSiCQkPw",
+        playerVars: { autoplay: 1, rel: 0 },
+        events: {
+          onReady: onPlayerReady,
+          onError: onPlayerError
+        }
+      });
+      loadRandomForPet("dog");
+    };
+  </script>
+  <script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>

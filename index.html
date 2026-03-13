@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mood Music Recommender</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <section class="panel">
+        <div class="panel-top">
+          <p class="eyebrow" id="eyebrow">Mood-Based Recommender</p>
+          <label class="lang-switch" for="langToggle">
+            <span id="langEn">EN</span>
+            <input id="langToggle" type="checkbox" aria-label="Switch language" />
+            <span class="switch-track" aria-hidden="true"></span>
+            <span id="langZh">中文</span>
+          </label>
+        </div>
+        <h1 id="mainTitle">Pick your mood, get a matching song + visual vibe.</h1>
+        <p class="subtext" id="subtext">
+          Select one mood and the app will recommend a YouTube track and an image that
+          fits the same energy.
+        </p>
+
+        <div class="mood-grid" id="moodGrid" role="radiogroup" aria-label="Mood choices"></div>
+        <div class="panel-actions">
+          <button id="top10Button" class="action-btn" type="button">
+            Show Top 10 Chinese Songs
+          </button>
+          <button id="top10EnButton" class="action-btn" type="button">
+            Show Top 10 English Songs
+          </button>
+          <button id="randomLoopButton" class="action-btn" type="button">
+            Random Pick Then Loop (Top 10 Chinese)
+          </button>
+          <button id="randomLoopPauseButton" class="action-btn hidden" type="button">
+            Pause Random Loop
+          </button>
+        </div>
+
+        <aside class="top10-panel hidden" id="top10Panel">
+          <h3 id="top10Heading">Top 10 Chinese Songs</h3>
+          <ol id="top10List" class="top10-list"></ol>
+        </aside>
+
+        <aside class="top10-panel hidden" id="top10EnPanel">
+          <h3 id="top10EnHeading">Top 10 English Songs</h3>
+          <ol id="top10EnList" class="top10-list"></ol>
+        </aside>
+      </section>
+
+      <section class="result" id="result" aria-live="polite">
+        <div class="placeholder" id="placeholder">
+          <p id="placeholderText">Choose a mood to get your recommendation.</p>
+        </div>
+
+        <article class="recommendation hidden" id="recommendationCard">
+          <div class="media media-image">
+            <img id="moodImage" src="" alt="Mood visual" />
+          </div>
+
+          <div class="info">
+            <h2 id="songTitle"></h2>
+            <p id="songArtist"></p>
+          </div>
+
+          <div class="media media-video">
+            <div id="songVideo" class="yt-player" aria-label="YouTube video player"></div>
+          </div>
+          <a
+            id="youtubeLink"
+            class="yt-link"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Open this song on YouTube
+          </a>
+        </article>
+
+      </section>
+    </main>
+
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script src="./script.js"></script>
+  </body>
+</html>
